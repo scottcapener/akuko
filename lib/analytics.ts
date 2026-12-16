@@ -10,12 +10,30 @@ import posthog from "posthog-js";
 
 type Props = Record<string, string | number | boolean | null | undefined>;
 
-export function track(event: string, props?: Props, opts?: { unloading?: boolean }) {
+export function track(
+  event: string,
+  props?: Props,
+  opts?: { unloading?: boolean; timestamp?: Date }
+) {
   try {
     if (typeof window === "undefined" || !posthog.__loaded) return;
-    // sendBeacon survives a closing tab; a normal fetch would be cancelled.
-    posthog.capture(event, props, opts?.unloading ? { transport: "sendBeacon" } : undefined);
+    posthog.capture(event, props, {
+      // sendBeacon survives a closing tab; a normal fetch would be cancelled.
+      ...(opts?.unloading ? { transport: "sendBeacon" as const } : {}),
+      // Back-dates an event reported late (e.g. a recovered writing session).
+      ...(opts?.timestamp ? { timestamp: opts.timestamp } : {}),
+    });
   } catch {}
+}
+
+/** Whoever events are currently attributed to, or null before PostHog loads. */
+export function analyticsId(): string | null {
+  try {
+    if (typeof window === "undefined" || !posthog.__loaded) return null;
+    return posthog.get_distinct_id() ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function identify(userId: string) {
@@ -27,6 +45,14 @@ export function identify(userId: string) {
 }
 
 export function resetIdentity() {
+  try {
+    if (typeof window === "undefined") return;
+    // Unfinished writing sessions saved by lib/useWritingSessions.ts — the privacy
+    // policy promises analytics data on the device is cleared at sign-out.
+    for (const k of Object.keys(localStorage)) {
+      if (k.startsWith("hc.writingSession.")) localStorage.removeItem(k);
+    }
+  } catch {}
   try {
     if (typeof window === "undefined" || !posthog.__loaded) return;
     posthog.reset();
