@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **Effective date:** July 22, 2026
-**Last updated:** October 6, 2026
+**Last updated:** December 16, 2026
 
 This policy explains what Hot Cocoa collects, why, who helps us run the service, and the control you have over your information. It is part of our [Terms of Service](/terms).
 
@@ -89,7 +89,7 @@ We will also disclose information when the law genuinely requires it, such as a 
 
 - **What we record:** page views, the start and end of a writing session, the length of that session, the number of words added or removed, how many chapters you worked on, and your device and browser type. These are tied to your account ID, not to your name or email address.
 - **What we never record:** the text of your writing, your book, chapter, or note titles, your name, or your email address. We do not record your screen, your keystrokes, or your mouse movements, and we do not use session replay.
-- **Storage:** analytics identifiers are kept in your browser's local storage, not in cookies, and are cleared when you sign out. Your traffic reaches PostHog through our own domain.
+- **Storage:** analytics identifiers, and the counts for a writing session that hasn't finished yet (so it can still be recorded if your browser closes the tab), are kept in your browser's local storage, not in cookies, and are cleared when you sign out. Your traffic reaches PostHog through our own domain.
 - **Who sees it:** only us. PostHog processes this data on our behalf and does not use it for its own purposes. We do not sell it, and we do not use it for advertising or to profile you for marketing.
 
 We will keep analytics author-first and platform-health focused, as described in Section 4. If we ever change what we measure in a way that matters to your privacy, we will update this policy first.
