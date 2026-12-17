@@ -9,10 +9,11 @@ export const runtime = "nodejs";
  * once a day by Vercel Cron; guarded by CRON_SECRET.
  *
  * Counts the true all-time totals straight from the database (users, books,
- * chapters, words, writing time, tags, shares, comments, library items) and sends them to
- * PostHog as one `platform_snapshot` event, plus one `platform_snapshot_tag`
- * event per Book Info tag in use. Client events only exist from the day they
- * shipped; this snapshot covers everything since day one.
+ * chapters, words — all and excluding Word imports — writing time, tags, shares,
+ * comments, library items) and sends them to PostHog as one `platform_snapshot`
+ * event, plus one `platform_snapshot_tag` event per Book Info tag in use. Client
+ * events only exist from the day they shipped; this snapshot covers everything
+ * since day one.
  *
  * Aggregates only — no ids, titles, prose, or anything about a single person.
  */
@@ -53,11 +54,12 @@ async function handle(request: Request) {
       countRows(admin, "library_items", { type: "music" }),
       countRows(admin, "library_items", { type: "text" }),
       countRows(admin, "library_items", { type: "link" }),
-      allRows<{ word_count: number | null; tags: string[] | null; info_chapter_id: string | null }>(
-        admin,
-        "books",
-        "word_count, tags, info_chapter_id"
-      ),
+      allRows<{
+        word_count: number | null;
+        tags: string[] | null;
+        info_chapter_id: string | null;
+        imported_at: string | null;
+      }>(admin, "books", "word_count, tags, info_chapter_id, imported_at"),
       allRows<{ active_seconds: number | null }>(admin, "writing_days", "active_seconds"),
     ]);
 
@@ -72,6 +74,11 @@ async function handle(request: Request) {
       // Each book's hidden Book Info chapter isn't a chapter the author sees.
       chapters: chapters - books.filter((b) => b.info_chapter_id).length,
       words: books.reduce((t, b) => t + (b.word_count ?? 0), 0),
+      // Words in books started here, leaving out Word imports (books.imported_at).
+      words_written: books
+        .filter((b) => !b.imported_at)
+        .reduce((t, b) => t + (b.word_count ?? 0), 0),
+      imported_books: books.filter((b) => b.imported_at).length,
       hours: Math.round(days.reduce((t, d) => t + (d.active_seconds ?? 0), 0) / 36) / 100,
       writing_days: days.length,
       tags_used: [...tagCounts.values()].reduce((t, n) => t + n, 0),

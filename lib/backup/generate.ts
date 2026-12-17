@@ -164,6 +164,7 @@ export async function generateBackup(
       unlocks: Array.isArray(book.unlocks) ? book.unlocks : [],
       tags: Array.isArray(book.tags) ? book.tags : [],
       infoChapterId: infoChapterId ?? undefined,
+      importedAt: book.imported_at ?? undefined,
     },
     sections: (sections ?? []).map((s) => ({
       id: s.id,

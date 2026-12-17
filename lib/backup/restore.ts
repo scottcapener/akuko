@@ -98,6 +98,8 @@ export async function restoreBackup(
     unlocks: manifest.book.unlocks,
     tags: manifest.book.tags ?? [],
     info_chapter_id: restoredInfoChapterId,
+    // Keep the import mark so the restored copy isn't counted as written here.
+    ...(manifest.book.importedAt ? { imported_at: manifest.book.importedAt } : {}),
   });
   if (bookErr) throw bookErr;
 

@@ -149,6 +149,8 @@ export async function importDocx(userId: string, file: File): Promise<ImportResu
     title,
     word_count: totalWords,
     last_opened_at: new Date().toISOString(),
+    // Marks the words as imported, not written here (platform snapshot).
+    imported_at: new Date().toISOString(),
   });
   if (bookErr) throw bookErr;
 
