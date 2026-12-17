@@ -41,6 +41,9 @@ export interface BackupBook {
   // Library. Absent in older backups → restore leaves Book Info empty.
   tags?: string[];
   infoChapterId?: string;
+  // When the book was created by Word import (books.imported_at). Absent for
+  // books started in the app and in older backups.
+  importedAt?: string;
 }
 
 export interface BackupSection {
